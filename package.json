@@ -14,7 +14,7 @@
     "validate": "npm run typecheck && npm run lint && npm test"
   },
   "dependencies": {
-    "@dr.pogodin/react-native-fs": "^2.41.0",
+    "@dr.pogodin/react-native-fs": "2.37.0",
     "@hookform/resolvers": "^7.0.13",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-navigation/bottom-tabs": "^7.22.1",
