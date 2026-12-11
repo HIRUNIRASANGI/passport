@@ -20,7 +20,7 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
 };
 
 export const TextField = forwardRef<TextInput, TextFieldProps>(
-  function TextField(
+  function TextFieldInner(
     { label, error, icon, secure = false, helperText, multiline, ...inputProps },
     ref,
   ) {
