@@ -1,0 +1,42 @@
+# E2E: validation -> login with the demo account -> open a country -> favourite it.
+# Run with a device/emulator connected and the app installed:  npm run test:e2e
+appId: com.passport
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+# Empty form shows validation errors
+- tapOn:
+    id: "login-submit"
+- assertVisible: "Username is required"
+- assertVisible: "Password is required"
+
+# Sign in with the DummyJSON demo account
+- tapOn:
+    id: "login-demo"
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible:
+      id: "country-list"
+    timeout: 15000
+- assertVisible: "Hi, Emily"
+
+# Search, open details and add to favourites
+- tapOn:
+    id: "country-search"
+- inputText: "Sri Lanka"
+- hideKeyboard
+- tapOn:
+    id: "country-card-LK"
+- assertVisible:
+    id: "country-name"
+- tapOn:
+    id: "favourite-button-LK"
+- assertVisible: "Saved to favourites"
+
+# Favourite appears in the Favourites tab
+- tapOn: "Favourites"
+- assertVisible:
+    id: "country-card-LK"
