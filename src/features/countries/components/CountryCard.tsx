@@ -10,9 +10,11 @@ type CountryCardProps = {
   onPress: (code: string) => void;
   /** Optional slot on the right, e.g. a favourite button. */
   accessory?: React.ReactNode;
+  /** Optional content under the text, e.g. a note preview. */
+  footer?: React.ReactNode;
 };
 
-function CountryCardComponent({ country, onPress, accessory }: CountryCardProps) {
+function CountryCardComponent({ country, onPress, accessory, footer }: CountryCardProps) {
   const theme = useTheme();
   const styles = useStyles();
   const subtitle = [country.capital, country.continent.name].filter(Boolean).join(' · ');
@@ -52,6 +54,7 @@ function CountryCardComponent({ country, onPress, accessory }: CountryCardProps)
               </AppText>
             </View>
           ) : null}
+          {footer}
         </View>
       </Pressable>
       {accessory}

@@ -17,6 +17,7 @@ import type { CountryStackParamList } from '../../../navigation/types';
 import { getErrorMessage } from '../../../services/api/errorMessage';
 import { makeStyles, useTheme } from '../../../theme';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
+import { NoteSection } from '../../notes/components/NoteSection';
 import { useGetCountryQuery } from '../api/countriesApi';
 import { FlagImage } from '../components/FlagImage';
 import { InfoTile } from '../components/InfoTile';
@@ -106,6 +107,12 @@ export function CountryDetailsScreen() {
           </View>
         </View>
       </View>
+
+      <NoteSection
+        code={country.code}
+        countryName={country.name}
+        onEdit={() => navigation.navigate('NoteEditor', { code: country.code })}
+      />
 
       <View style={styles.grid}>
         {[

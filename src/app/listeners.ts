@@ -1,4 +1,5 @@
 import { createListenerMiddleware } from '@reduxjs/toolkit';
+import { registerNotesListeners } from '../features/notes/notesListeners';
 import { appHydrated } from './actions';
 import { PERSISTED_KEYS, savePersistedSlice, type PersistedKey } from './persistence';
 import type { AppDispatch, RootState } from './store';
@@ -9,6 +10,8 @@ const startAppListening = listenerMiddleware.startListening.withTypes<
   RootState,
   AppDispatch
 >();
+
+export type AppStartListening = typeof startAppListening;
 
 /**
  * Writes a persisted slice to AsyncStorage whenever it changes. Keeping this in
@@ -35,3 +38,5 @@ startAppListening({
     }
   },
 });
+
+registerNotesListeners(startAppListening);

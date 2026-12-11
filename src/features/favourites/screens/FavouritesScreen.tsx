@@ -6,6 +6,7 @@ import { useResponsiveColumns } from '../../../hooks/useResponsiveColumns';
 import type { FavouritesScreenProps } from '../../../navigation/types';
 import { makeStyles } from '../../../theme';
 import { CountryCard } from '../../countries/components/CountryCard';
+import { NoteBadge } from '../../notes/components/NoteBadge';
 import { FavouriteButton } from '../components/FavouriteButton';
 import { selectFavourites, type FavouriteCountry } from '../favouritesSlice';
 
@@ -26,6 +27,7 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
           country={item}
           onPress={openDetails}
           accessory={<FavouriteButton country={item} />}
+          footer={<NoteBadge code={item.code} />}
         />
       </View>
     ),
@@ -55,7 +57,7 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
         <EmptyState
           icon="heart"
           title="No favourites yet"
-          message="Tap the heart on any country to save it to your travel wishlist."
+          message="Tap the heart on any country to save it to your travel wishlist, then add a note and photo."
           actionLabel="Explore countries"
           onAction={() => navigation.navigate('HomeTab', { screen: 'Home' })}
         />
