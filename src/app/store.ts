@@ -1,6 +1,7 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { authApi } from '../features/auth/api/authApi';
 import authReducer from '../features/auth/authSlice';
+import { countriesApi } from '../features/countries/api/countriesApi';
 import settingsReducer from '../features/settings/settingsSlice';
 import { listenerMiddleware } from './listeners';
 
@@ -8,6 +9,7 @@ export const rootReducer = combineReducers({
   auth: authReducer,
   settings: settingsReducer,
   [authApi.reducerPath]: authApi.reducer,
+  [countriesApi.reducerPath]: countriesApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
@@ -19,7 +21,7 @@ export const setupStore = (preloadedState?: Partial<RootState>) =>
     middleware: getDefaultMiddleware =>
       getDefaultMiddleware()
         .prepend(listenerMiddleware.middleware)
-        .concat(authApi.middleware),
+        .concat(authApi.middleware, countriesApi.middleware),
   });
 
 export const store = setupStore();

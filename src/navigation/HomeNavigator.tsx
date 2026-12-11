@@ -1,5 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
+import { CountryDetailsScreen } from '../features/countries/screens/CountryDetailsScreen';
 import { HomeScreen } from '../features/countries/screens/HomeScreen';
 import { HeaderGreeting } from './HeaderGreeting';
 import type { HomeStackParamList } from './types';
@@ -15,6 +16,11 @@ export function HomeNavigator() {
         name="Home"
         component={HomeScreen}
         options={{ title: 'Explore', headerRight: renderHeaderGreeting }}
+      />
+      <Stack.Screen
+        name="CountryDetails"
+        component={CountryDetailsScreen}
+        options={{ title: 'Country', headerBackButtonDisplayMode: 'minimal' }}
       />
     </Stack.Navigator>
   );
