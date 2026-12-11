@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { FavouritesState } from '../features/favourites/favouritesSlice';
 import type { SettingsState } from '../features/settings/settingsSlice';
 
 /**
@@ -7,11 +8,12 @@ import type { SettingsState } from '../features/settings/settingsSlice';
  */
 export type PersistedState = {
   settings: SettingsState;
+  favourites: FavouritesState;
 };
 
 export type PersistedKey = keyof PersistedState;
 
-export const PERSISTED_KEYS: readonly PersistedKey[] = ['settings'];
+export const PERSISTED_KEYS: readonly PersistedKey[] = ['settings', 'favourites'];
 
 export const storageKey = (key: PersistedKey): string => `passport/${key}/v1`;
 

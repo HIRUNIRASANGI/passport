@@ -16,6 +16,7 @@ import { AppText, ErrorState, LoadingState } from '../../../components';
 import type { CountryStackParamList } from '../../../navigation/types';
 import { getErrorMessage } from '../../../services/api/errorMessage';
 import { makeStyles, useTheme } from '../../../theme';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { useGetCountryQuery } from '../api/countriesApi';
 import { FlagImage } from '../components/FlagImage';
 import { InfoTile } from '../components/InfoTile';
@@ -100,6 +101,9 @@ export function CountryDetailsScreen() {
           <AppText variant="caption" tone="muted">
             ISO code {country.code}
           </AppText>
+          <View style={styles.actions}>
+            <FavouriteButton country={country} variant="full" />
+          </View>
         </View>
       </View>
 
@@ -169,6 +173,7 @@ const useStyles = makeStyles(t =>
       borderRadius: t.radius.lg,
     },
     titleBlock: { gap: t.spacing.xs },
+    actions: { marginTop: t.spacing.sm },
     flex: { flex: 1 },
     grid: {
       flexDirection: 'row',

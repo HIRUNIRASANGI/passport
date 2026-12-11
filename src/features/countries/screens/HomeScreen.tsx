@@ -19,6 +19,7 @@ import { useResponsiveColumns } from '../../../hooks/useResponsiveColumns';
 import type { HomeScreenProps } from '../../../navigation/types';
 import { getErrorMessage } from '../../../services/api/errorMessage';
 import { makeStyles, useTheme } from '../../../theme';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { useGetCountriesQuery } from '../api/countriesApi';
 import { CountryCard } from '../components/CountryCard';
 import { SearchBar } from '../components/SearchBar';
@@ -55,7 +56,11 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
   const renderItem: ListRenderItem<CountrySummary> = useCallback(
     ({ item }) => (
       <View style={numColumns > 1 ? styles.gridItem : undefined}>
-        <CountryCard country={item} onPress={openDetails} />
+        <CountryCard
+          country={item}
+          onPress={openDetails}
+          accessory={<FavouriteButton country={item} />}
+        />
       </View>
     ),
     [numColumns, openDetails, styles.gridItem],
