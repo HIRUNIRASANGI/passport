@@ -5,6 +5,8 @@ import { AppIcon, AppText, Avatar, Button } from '../../../components';
 import { makeStyles, useTheme } from '../../../theme';
 import { selectCurrentUser, selectFullName } from '../../auth/authSlice';
 import { signOut } from '../../auth/authThunks';
+import { selectFavouriteCount } from '../../favourites/favouritesSlice';
+import { ThemeModeSelector } from '../../settings/components/ThemeModeSelector';
 
 export function ProfileScreen() {
   const theme = useTheme();
@@ -12,6 +14,8 @@ export function ProfileScreen() {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
   const fullName = useAppSelector(selectFullName);
+  const favouriteCount = useAppSelector(selectFavouriteCount);
+  const noteCount = useAppSelector(state => Object.keys(state.notes.byCode).length);
 
   const confirmSignOut = () => {
     Alert.alert('Sign out?', 'You will need to sign in again to use Passport.', [
@@ -36,6 +40,24 @@ export function ProfileScreen() {
           <AppIcon name="mail" size={theme.sizing.iconSm} color={theme.colors.textMuted} />
           <AppText tone="muted">{user.email}</AppText>
         </View>
+      </View>
+
+      <View style={styles.stats}>
+        <View style={styles.stat}>
+          <AppIcon name="heart" color={theme.colors.favourite} />
+          <AppText variant="title">{favouriteCount}</AppText>
+          <AppText variant="caption" tone="muted">Favourites</AppText>
+        </View>
+        <View style={styles.stat}>
+          <AppIcon name="edit-3" color={theme.colors.primary} />
+          <AppText variant="title">{noteCount}</AppText>
+          <AppText variant="caption" tone="muted">Travel notes</AppText>
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <AppText variant="heading">Appearance</AppText>
+        <ThemeModeSelector />
       </View>
 
       <Button
@@ -69,5 +91,17 @@ const useStyles = makeStyles(t =>
       borderColor: t.colors.border,
     },
     row: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.xs },
+    stats: { flexDirection: 'row', gap: t.spacing.md },
+    stat: {
+      flex: 1,
+      alignItems: 'center',
+      gap: t.spacing.xxs,
+      padding: t.spacing.lg,
+      borderRadius: t.radius.lg,
+      backgroundColor: t.colors.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: t.colors.border,
+    },
+    section: { gap: t.spacing.sm },
   }),
 );
