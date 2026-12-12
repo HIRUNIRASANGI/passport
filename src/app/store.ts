@@ -23,7 +23,12 @@ export const setupStore = (preloadedState?: Partial<RootState>) =>
     reducer: rootReducer,
     preloadedState,
     middleware: getDefaultMiddleware =>
-      getDefaultMiddleware()
+      // Dev-only checks: the cached list of ~250 countries takes longer than
+      // the default 32ms to scan on slower devices/emulators.
+      getDefaultMiddleware({
+        serializableCheck: { warnAfter: 128 },
+        immutableCheck: { warnAfter: 128 },
+      })
         .prepend(listenerMiddleware.middleware)
         .concat(authApi.middleware, countriesApi.middleware),
   });
