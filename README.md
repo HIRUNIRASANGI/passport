@@ -85,7 +85,7 @@ Follow the official [React Native environment setup](https://reactnative.dev/doc
 ### Install and run
 
 ```bash
-git clone <this-repo-url> passport
+git clone https://github.com/HIRUNIRASANGI/passport.git
 cd passport
 npm install
 
