@@ -24,7 +24,8 @@ Passport lets you sign in, browse every country in the world, open a country's d
 7. [Twist: personal notes & photos](#twist-personal-notes--photos)
 8. [Testing](#testing)
 9. [Key decisions](#key-decisions)
-10. [Known limitations](#known-limitations)
+10. [AI usage](#ai-usage)
+11. [Known limitations](#known-limitations)
 
 ---
 
@@ -292,24 +293,24 @@ Native modules (Keychain, AsyncStorage, file system, image picker) are replaced 
 
 ## Key decisions
 
-1. **API: Countries GraphQL instead of REST Countries.**
-   - The suggested REST Countries **v3.1 endpoints are shut down**: every request now returns `countries.version_deprecated`.
-   - The replacement **v5 requires a personal API key**, and its free tier is 1,000 requests a month.
-   - Shipping a key in a public repo is insecure, and requiring every marker to sign up is fragile.
-   - The brief allows another free API in the same domain, so I used the keyless [Countries GraphQL API](https://countries.trevorblades.com), with flags from [flagcdn.com](https://flagcdn.com).
-   - Trade-off: it has no population or area data, so the app shows capital, currency, calling code, languages and regions instead.
-2. **GraphQL through RTK Query.** A small `graphqlBaseQuery` wraps `fetchBaseQuery` and turns GraphQL `errors` into RTK Query errors. Screens handle every failure the same way, and no Apollo client is needed.
-3. **The whole session in the Keychain.** Access token, refresh token and profile are stored together as one Keychain entry with `WHEN_UNLOCKED_THIS_DEVICE_ONLY` access. The profile is kept there too, so the header can show the user's name when the app starts offline. The token is kept in Redux memory only.
-4. **Optimistic offline sign-in.** On start-up a network error keeps the stored session instead of logging the user out. A 401/403 triggers a token refresh, and a failed refresh clears the session.
-5. **Auth flow by conditional navigator.** `RootNavigator` renders either the Auth or Main tree based on `auth.status`, the pattern React Navigation recommends. Signed-out users can't navigate back into the app, and logout needs no manual `reset()`.
-6. **Details receives only the ID.** `CountryDetails` takes `{ code }` and calls `useGetCountryQuery(code)`, so it works from any entry point and RTK Query serves cached data instantly.
-7. **Favourites store a snapshot.** Each favourite keeps the card fields, so the Favourites tab renders offline and without extra requests.
-8. **Notes are tied to favourites.** Unfavouriting confirms, then removes the note and photo, so no hidden data or orphaned files are left behind.
-9. **Photos copied, file names stored.** Picker files live in a cache the OS can clear, and iOS container paths change on update. Copying to the documents folder and storing only the file name keeps photos working across restarts and updates.
-10. **Custom persistence instead of redux-persist.** A short listener saves only the slices that changed, under versioned keys, and each slice checks its own hydrated data.
-11. **Design system.** Tokens in one file, `makeStyles` for memoised theme-aware styles, a single `AppIcon` (Feather) component, and 48dp minimum touch targets (chips use `hitSlop`). Content is centred and capped at 960pt, with two-column grids above 700pt.
-12. **RN 0.84 instead of the latest 0.89.** 0.89 was two days old when the project started. 0.84 is the newest release with stable support across all the native libraries used here (keychain, image picker, screens, fs).
-13. **Feather font bundled directly.** The font file is copied into `android/app/src/main/assets/fonts` instead of using `fonts.gradle`, which relies on Gradle APIs that are deprecated in the Gradle 9 toolchain RN 0.84 uses.
+1. **Countries GraphQL API instead of REST Countries.** The suggested REST Countries v3.1 API has been shut down, and the new v5 needs a personal API key. Putting a key in a public repo is not safe, and asking every marker to sign up for a key could cause problems. The brief allows another free API in the same domain, so I used the keyless [Countries GraphQL API](https://countries.trevorblades.com), with flag images from [flagcdn.com](https://flagcdn.com). The downside is that it has no population or area data, so the app shows capital, currency, calling code, languages and regions instead.
+2. **RTK Query for API calls.** RTK Query gives caching, loading and error states, and refetching without extra code. Because the API is GraphQL, I added a small `graphqlBaseQuery` that turns GraphQL errors into normal RTK Query errors. This means every screen handles errors the same way, and I did not need a separate GraphQL client such as Apollo.
+3. **Thunks instead of Redux-Saga.** My async flows are short and run step by step, for example "save the session to the Keychain" or "copy the photo, then save the note". `createAsyncThunk` handles this simply. Sagas would add more code without a real benefit for an app of this size.
+4. **The whole session is stored in the Keychain.** The brief does not allow tokens in AsyncStorage, so the access token, refresh token and user profile are saved together in the Keychain. I also keep the profile there so the user's name can still be shown if the app starts offline.
+5. **The user stays signed in when offline.** When the app starts, it checks the saved token. If there is no internet, it keeps the saved session instead of logging the user out. If the token has expired, it tries to refresh it, and only clears the session if the refresh fails.
+6. **Auth flow chosen by the root navigator.** `RootNavigator` shows either the Auth screens or the Main tabs depending on whether the user is signed in. This is the approach React Navigation recommends. A signed-out user cannot go back into the app, and logout needs no extra navigation code.
+7. **The Details screen receives only the country code.** Details gets `{ code }` and loads its own data with `useGetCountryQuery(code)`. This keeps the route params small, lets the screen work from any entry point, and RTK Query can show cached data straight away.
+8. **Favourites save a copy of the card data.** Each favourite keeps the fields needed for its card, so the Favourites tab works offline and does not need extra API calls.
+9. **Notes belong to favourites, and photos are copied.** A note can only be added to a favourite. If the user removes the favourite, the app asks first and then deletes the note and photo, so no hidden data or unused files are left. A picked photo is copied from the picker's temporary folder into the app's own folder, because the system can clear the temporary folder. Only the file name is saved, because the full path can change on iOS after an update.
+10. **My own small persistence code instead of redux-persist.** A short listener saves only the settings, favourites and notes slices to AsyncStorage when they change. When the app starts, each slice checks the saved data, so old or broken data cannot crash the app.
+11. **One design system.** All colours, spacing and font sizes are in `src/theme/tokens.ts`, all icons go through one `AppIcon` component using Feather, and touch targets are at least 48dp. This keeps the design consistent and makes the dark mode bonus easy to support.
+12. **React Native 0.84 instead of the newest 0.89.** Version 0.89 was only two days old when I started. 0.84 was the newest version that all the native libraries I needed (Keychain, image picker, file system) supported reliably.
+
+---
+
+## AI usage
+
+AI tools were used in this project. What they were used for, and what I checked and changed myself, is described in [AI_USAGE.md](AI_USAGE.md).
 
 ---
 
